@@ -3304,6 +3304,8 @@ class: AnnotateMinorMode : MinorMode
         defineEventTableRegex("textplacement",
                               [("^key-down--.$", insertChar, ""),
                                ("^key-down--shift--.$", insertChar, ""),
+                               ("^key-down--..$", insertChar, ""),
+                               ("^key-down--shift--..$", insertChar, ""),
                                ("^key-up--.$", ignoreKeyUp, ""),
                                ("^key-up--.$--.$", ignoreKeyUp, "")]
                               );

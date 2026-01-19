@@ -193,8 +193,32 @@ namespace TwkGLText
             }
             if (!(*ctx->fonts[ctx->fontName])[ctx->size])
             {
+#ifdef WIN32
+                // Try to use Windows system font that supports Cyrillic (Arial)
+                char systemFontPath[MAX_PATH + 32];
+                UINT result = GetWindowsDirectoryA(systemFontPath, MAX_PATH);
+                if (result > 0 && result < MAX_PATH)
+                {
+                    string fontPath = string(systemFontPath) + "\\Fonts\\arial.ttf";
+                    if (TwkUtil::fileExists(fontPath.c_str()))
+                    {
+                        // Use Arial which supports Cyrillic
+                        (*ctx->fonts[ctx->fontName])[ctx->size] = newFont(fontPath.c_str());
+                        if ((*ctx->fonts[ctx->fontName])[ctx->size])
+                        {
+                            (*ctx->fonts[ctx->fontName])[ctx->size]->FaceSize(ctx->size);
+                            (*ctx->fonts[ctx->fontName])[ctx->size]->Depth(20);
+                            (*ctx->fonts[ctx->fontName])[ctx->size]->CharMap(ft_encoding_unicode);
+                            ctx->initialized = true;
+                            return;
+                        }
+                    }
+                }
+                // Fall back to embedded font if system font not available
+#endif
                 (*ctx->fonts[ctx->fontName])[ctx->size] = newFont(default_font, 67548);
                 (*ctx->fonts[ctx->fontName])[ctx->size]->FaceSize(ctx->size);
+                (*ctx->fonts[ctx->fontName])[ctx->size]->CharMap(ft_encoding_unicode);
             }
             ctx->initialized = true;
         }
